@@ -12,7 +12,7 @@ async def signup(user: UserCreate, response: Response, db=Depends(get_db)):
     return await users.signup(user, db, response)
 
 
-@router.post("/login")
+@router.post("/login", response_model=UserResponse)
 async def login(user: UserLogin, response: Response, db=Depends(get_db)):
     return await users.login(user, db, response)
 
@@ -20,3 +20,4 @@ async def login(user: UserLogin, response: Response, db=Depends(get_db)):
 @router.get("/me", response_model=UserResponse)
 def get_info(user=Depends(check_auth)):
     return users.get_info(user)
+

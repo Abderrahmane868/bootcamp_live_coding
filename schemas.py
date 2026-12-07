@@ -1,9 +1,11 @@
 from pydantic import BaseModel, Field, ConfigDict
 
 
-class CreateNote(BaseModel):
+class CreateNoteProtected(BaseModel) : 
     title: str = Field(min_length=1, max_length=50)
     description: str = Field(min_length=2)
+    
+class CreateNote(CreateNoteProtected):
     user_id: int
 
 
@@ -25,7 +27,7 @@ class UserCreate(BaseModel):
 
 
 class UserResponse(BaseModel):
-    usrename: str
+    username: str
     id: int
 
 

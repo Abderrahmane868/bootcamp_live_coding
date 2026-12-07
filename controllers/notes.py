@@ -1,6 +1,7 @@
 from fastapi import Query, status, HTTPException
-from schemas import NoteResponse, UpdateNote, CreateNote
+from schemas import NoteResponse, UpdateNote, CreateNote, CreateNoteProtected
 from models.note import Note
+from models.user import User
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, delete
 notes = [
@@ -47,6 +48,19 @@ async def create_note(new_note: CreateNote, db:AsyncSession):
     return new
 
 
+
+async def create_note_protected(new_note:CreateNoteProtected, user:User, db:AsyncSession) : 
+    note = Note(
+        title=new_note.title,
+        description=new_note.description,
+        user_id=user.id
+    )
+    db.add(note)
+    await db.commit()
+    await db.refresh(note)
+    return note
+    
+    
 def modify_request(id: int, updated_note: UpdateNote):
     n = {}
     for note in notes:

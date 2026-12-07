@@ -10,11 +10,11 @@ from config.settings import settings
 
 
 async def signup(user: UserCreate, db: AsyncSession, response: Response):
-    new_user = User(usrename=user.username, password=hash(user.password))
+    new_user = User(username=user.username, password=hash(user.password))
     db.add(new_user)
     await db.commit()
     await db.refresh(new_user)
-    data = {"sub": new_user.id, "exp": datetime.now(UTC) + timedelta(minutes=60)}
+    data = {"sub": str(new_user.id), "exp": datetime.now(UTC) + timedelta(minutes=60)}
     encoded_data = jwt.encode(
         payload=data,
         key=settings.secret_key.get_secret_value(),
@@ -26,7 +26,7 @@ async def signup(user: UserCreate, db: AsyncSession, response: Response):
         expires=datetime.now(UTC) + timedelta(minutes=60),
         secure=True if settings.env == "prod" else False,
         httponly=True,
-        samesite="lax",
+        samesite="none" if settings.env == "prod" else "lax",
     )
 
     return new_user
@@ -34,7 +34,7 @@ async def signup(user: UserCreate, db: AsyncSession, response: Response):
 
 async def login(user: UserLogin, db: AsyncSession, response:Response):
     db_user = await db.execute(
-        select(User).where(func.lower(User.usrename) == user.username.lower())
+        select(User).where(func.lower(User.username) == user.username.lower())
     )
     db_user = db_user.scalars().first()
     if db_user is None:
@@ -53,9 +53,9 @@ async def login(user: UserLogin, db: AsyncSession, response:Response):
         expires=datetime.now(UTC) + timedelta(minutes=60),
         secure=True if settings.env == "prod" else False,
         httponly=True,
-        samesite="lax",
+        samesite="none" if settings.env == "prod" else "lax",
     )
-    return {"status": "success"}
+    return db_user
 
 
 def get_info(user:User) : 
